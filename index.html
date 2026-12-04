@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convite para quinta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, tender and hushed: one red, white paper, lots of air
+   IDEA a real white envelope sealed with a red heart, a handwritten card inside
+   PICTURE the envelope itself, centred and large; it opens into the card, the plan, then the summary
+   COLOUR deep wine ground (fixed, both themes), paper white, one red #d7192e
+   TYPE Great Vibes for the handwritten lines + Jost for everything else
+   LAYOUT one screen, everything centred in a single column on laptop and phone */
+:root{color-scheme:dark;--bg:#5c0a17;--bg2:#3a0510;--paper:#fffdfb;--paper2:#f1ebe7;--ink:#2a1216;--red:#d7192e;--red2:#a80f22;--soft:#7d5d62;--rose:#fbf1f2}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 50% 30%,var(--bg) 0%,var(--bg2) 100%);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.cena{position:fixed;inset:0;display:grid;place-items:center;padding:16px}
+.dica{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));text-align:center;color:#f6d9dc;font-size:15px;transition:opacity .4s}
+
+/* envelope */
+.env{position:relative;width:min(88vw,460px);aspect-ratio:3/2;perspective:1200px;filter:drop-shadow(0 22px 30px rgba(0,0,0,.35))}
+.env .fundo{position:absolute;inset:0;background:var(--paper2);border-radius:6px}
+.env .folha{position:absolute;left:6%;right:6%;top:8%;height:84%;background:var(--paper);border-radius:4px;display:grid;place-items:center;transition:transform .9s cubic-bezier(.2,.8,.2,1) .55s;z-index:2}
+.env .folha span{font:clamp(26px,6vw,38px)/1 "Great Vibes",cursive;color:var(--red)}
+.env .bolso{position:absolute;inset:0;z-index:3;border-radius:6px;overflow:hidden}
+.env .bolso i{position:absolute;inset:0}
+.env .esq{background:linear-gradient(100deg,#fbf7f4,#ece4df);clip-path:polygon(0 0,52% 55%,0 100%)}
+.env .dir{background:linear-gradient(260deg,#fbf7f4,#ece4df);clip-path:polygon(100% 0,48% 55%,100% 100%)}
+.env .baixo{background:linear-gradient(0deg,#ffffff,#f3ede9);clip-path:polygon(0 100%,50% 48%,100% 100%)}
+.env .aba{position:absolute;left:0;right:0;top:0;height:58%;z-index:4;transform-origin:top;transition:transform .6s ease-in,z-index 0s .3s}
+.env .aba i{position:absolute;inset:0;background:linear-gradient(180deg,#ffffff,#efe8e3);clip-path:polygon(0 0,100% 0,50% 100%);border-radius:6px 6px 0 0}
+.selo{position:absolute;left:50%;top:58%;z-index:5;width:76px;height:76px;margin:-38px 0 0 -38px;border:0;padding:0;background:none;cursor:pointer;transition:transform .25s,opacity .3s}
+.selo svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 6px rgba(80,0,10,.45))}
+.selo:hover{transform:scale(1.08)}
+.selo:focus-visible{outline:3px solid #fff;outline-offset:6px;border-radius:50%}
+.selo .pulso{transform-origin:50% 50%;animation:bater 1.6s ease-in-out infinite}
+@keyframes bater{0%,100%{transform:scale(1)}12%{transform:scale(1.09)}24%{transform:scale(1)}36%{transform:scale(1.06)}}
+.env.aberto .aba{transform:rotateX(180deg);z-index:1}
+.env.aberto .selo{opacity:0;transform:scale(.6);pointer-events:none}
+.env.aberto .folha{transform:translateY(-62%)}
+.cena.lido .env{opacity:0;transform:translateY(40px) scale(.92);transition:opacity .5s,transform .5s}
+.cena.lido .dica{opacity:0}
+
+/* música */
+.som{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;display:none;place-items:center;cursor:pointer}
+.som.on{display:grid}
+.som:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.som svg{width:22px;height:22px}
+.som[aria-pressed=false] .onda{display:none}
+.som[aria-pressed=true] .risco{display:none}
+
+/* cartões */
+.cartao{position:fixed;left:50%;top:50%;width:min(92vw,440px);max-height:calc(100% - 32px);overflow:auto;transform:translate(-50%,-46%) scale(.94);opacity:0;pointer-events:none;visibility:hidden;background:var(--paper);border-radius:14px;padding:clamp(26px,6vw,40px) clamp(20px,6vw,36px);text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.35);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
+.cartao.ver{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto;visibility:visible;transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.cartao .mini{width:34px;height:34px;margin:0 auto 10px;display:block}
+.pergunta{font:clamp(34px,8vw,46px)/1.12 "Great Vibes",cursive;color:var(--ink);margin:0 0 30px;text-wrap:balance}
+.botoes{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.btn{font:600 17px/1 Jost,sans-serif;min-height:48px;min-width:120px;padding:0 26px;border-radius:999px;cursor:pointer;transition:transform .3s,background .3s,color .3s,box-shadow .3s,border-color .3s}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#sim{background:var(--paper);color:var(--red);border:2px solid var(--red)}
+#sim.vermelho{background:var(--red);color:#fff;box-shadow:0 10px 22px rgba(215,25,46,.35)}
+#sim:hover{background:var(--red);color:#fff}
+#nao{background:var(--paper);color:var(--soft);border:2px solid #e2d6d3}
+#nao.fugitivo{position:fixed;z-index:20;transition:left .28s ease,top .28s ease}
+
+/* plano e resumo */
+#plano,#resumo{text-align:left}
+.titulo{font:clamp(40px,9vw,54px)/1 "Great Vibes",cursive;color:var(--red);margin:0;text-align:center}
+.sub{text-align:center;color:var(--soft);font-size:14px;margin:6px 0 2px}
+.quando{text-align:center;color:var(--ink);margin:0 0 22px;font-size:16px;font-weight:500}
+.rot{display:block;font-size:14px;font-weight:600;color:var(--red2);margin:0 0 8px}
+.horas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 20px}
+.hora{font:600 18px/1 Jost,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;min-height:50px;border-radius:10px;border:2px solid #f0c9ce;background:#fff;color:var(--red);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.hora:hover{border-color:var(--red)}
+.hora[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.hora:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
+textarea{display:block;width:100%;font:16px/1.4 Jost,sans-serif;color:var(--ink);background:#fff;border:2px solid #f0c9ce;border-radius:10px;padding:10px 12px;resize:none;margin:0 0 4px}
+textarea:focus{outline:none;border-color:var(--red)}
+.conta{text-align:right;font-size:13px;color:var(--soft);margin:0 0 18px}
+.local{display:flex;gap:14px;align-items:center;padding:14px;border-radius:12px;background:var(--rose);margin:0 0 22px}
+.local svg{flex:none;width:50px;height:50px}
+.local b{display:block;font-size:19px;line-height:1.2}
+.local small{display:block;font-size:15px;color:var(--soft)}
+.cheio{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:999px;border:0;background:var(--red);color:#fff;font:600 17px/1 Jost,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,opacity .2s}
+.cheio:hover{background:var(--red2)}
+.cheio:focus-visible,.linha:focus-visible{outline:3px solid var(--red2);outline-offset:3px}
+.cheio:disabled{opacity:.45;cursor:default}
+.linha{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:999px;border:2px solid #f0c9ce;background:#fff;color:var(--red);font:600 16px/1 Jost,sans-serif;text-decoration:none;cursor:pointer;margin-top:10px}
+.linha:hover{border-color:var(--red)}
+.cheio svg,.linha svg{width:20px;height:20px;flex:none}
+.aviso{text-align:center;font-size:14px;color:var(--soft);margin:10px 0 0;min-height:1.4em}
+.ficha{list-style:none;margin:18px 0 18px;padding:0;border-top:1px solid #f0dfe1}
+.ficha li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;padding:11px 0;border-bottom:1px solid #f0dfe1}
+.ficha span{font-size:14px;color:var(--soft)}
+.ficha b{font-weight:500}
+.ficha .nw{white-space:nowrap}
+.recado{font:clamp(24px,6vw,30px)/1.2 "Great Vibes",cursive;color:var(--red);text-align:center;margin:4px 0 18px;overflow-wrap:anywhere}
+.voltar{display:block;margin:14px auto 0;background:none;border:0;color:var(--soft);font:15px Jost,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
+@media(max-width:380px){.horas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* coraçõezinhos ao dizer sim */
+.chuva{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.chuva i{position:absolute;bottom:-40px;width:22px;height:22px;background:var(--red);clip-path:path("M11 20 C-6 9 2 -2 11 5 C20 -2 28 9 11 20Z");animation:subir 2.4s ease-out forwards}
+@keyframes subir{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<button class="som" id="som" type="button" aria-pressed="true" aria-label="Música ligada — tocar para desligar">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="onda" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="risco" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg>
+</button>
+
+<div class="cena" id="cena">
+  <div class="env" id="env">
+    <div class="fundo"></div>
+    <div class="folha"><span>Para ti</span></div>
+    <div class="bolso"><i class="esq"></i><i class="dir"></i><i class="baixo"></i></div>
+    <div class="aba"><i></i></div>
+    <button class="selo" id="selo" type="button" aria-label="Abrir o envelope">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><g class="pulso">
+        <path d="M50 88C14 64 6 44 10 30 14 15 32 8 50 26 68 8 86 15 90 30 94 44 86 64 50 88Z" fill="#c8142a"/>
+        <path d="M50 80C22 61 15 45 18 33 21 21 35 17 50 32" fill="none" stroke="#ef4a5d" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+        <path d="M50 88C14 64 6 44 10 30 14 15 32 8 50 26 68 8 86 15 90 30 94 44 86 64 50 88Z" fill="none" stroke="#8d0a1b" stroke-width="2.5"/>
+      </g></svg>
+    </button>
+  </div>
+  <p class="dica" id="dica">Toca no coração</p>
+</div>
+
+<section class="cartao" id="carta">
+  <svg class="mini" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88C14 64 6 44 10 30 14 15 32 8 50 26 68 8 86 15 90 30 94 44 86 64 50 88Z" fill="#d7192e"/></svg>
+  <p class="pergunta">O que achas de um date na quinta-feira?</p>
+  <div class="botoes">
+    <button class="btn" id="sim" type="button">Sim</button>
+    <button class="btn" id="nao" type="button">Não</button>
+  </div>
+</section>
+
+<section class="cartao" id="plano">
+  <h2 class="titulo">Plano do date</h2>
+  <p class="sub">Só nós dois, tomando um café ou um cappuccino</p>
+  <p class="quando" id="quando">Quinta-feira</p>
+  <span class="rot" id="rot-hora">Escolhe a hora</span>
+  <div class="horas" role="group" aria-labelledby="rot-hora" id="horas"></div>
+  <label class="rot" for="palavra">Uma palavra rápida para mim</label>
+  <textarea id="palavra" rows="2" maxlength="120" placeholder="Escreve aqui…"></textarea>
+  <p class="conta" id="conta">0/120</p>
+  <span class="rot">Local</span>
+  <div class="local">
+    <svg viewBox="0 0 60 60" aria-hidden="true">
+      <rect x="4" y="36" width="52" height="20" rx="3" fill="#e7cfd2"/>
+      <rect x="8" y="22" width="44" height="5" rx="2" fill="#d7192e"/>
+      <path d="M10 27h40l-4 9H14z" fill="#f3dfe1"/>
+      <rect x="13" y="12" width="2" height="10" fill="#a80f22"/><rect x="45" y="12" width="2" height="10" fill="#a80f22"/>
+      <path d="M14 13q16 6 32 0" fill="none" stroke="#a80f22" stroke-width="1.5"/>
+      <circle cx="20" cy="15.5" r="2" fill="#ffd36b"/><circle cx="30" cy="17" r="2" fill="#ffd36b"/><circle cx="40" cy="15.5" r="2" fill="#ffd36b"/>
+      <rect x="22" y="42" width="16" height="14" rx="2" fill="#a80f22"/>
+    </svg>
+    <div><b>The Hub</b><small>O novo restaurante no terraço, na N4</small></div>
+  </div>
+  <button class="cheio" id="confirmar" type="button" disabled>Escolhe primeiro a hora</button>
+</section>
+
+<section class="cartao" id="resumo">
+  <h2 class="titulo">Está combinado</h2>
+  <p class="sub">O nosso convite</p>
+  <ul class="ficha">
+    <li><span>Quando</span><b id="r-quando"></b></li>
+    <li><span>Hora</span><b class="nw" id="r-hora"></b></li>
+    <li><span>Onde</span><b>The Hub, o novo restaurante no terraço, na N4</b></li>
+    <li><span>O plano</span><b>Só nós dois, tomando um café ou um cappuccino</b></li>
+  </ul>
+  <p class="recado" id="r-palavra" hidden></p>
+  <a class="cheio" id="cal" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2zm12 8H5v9h14v-9zM5 8h14V6H5v2zm6 3h2v3h3v2h-3v3h-2v-3H8v-2h3v-3z"/></svg>
+    Pôr lembrete no Google Calendar
+  </a>
+  <button class="linha" id="ics" type="button" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v10l3.5-3.5 1.4 1.4L12 16.8 6.1 10.9l1.4-1.4L11 13V3zM5 19h14v2H5z"/></svg>
+    Guardar no calendário do telemóvel
+  </button>
+  <a class="linha" id="wa" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.9 2c0 1.2.9 2.4 1 2.5.1.2 1.8 2.7 4.3 3.8 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.6-.4z"/></svg>
+    Enviar-me a resposta
+  </a>
+  <p class="aviso" id="aviso"></p>
+  <button class="voltar" id="voltar" type="button">Mudar a hora ou a palavra</button>
+</section>
+
+<script>
+{
+  const HORAS = ["17:15", "17:45", "18:15", "18:45"];
+  const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  const LOCAL = "The Hub, restaurante no terraço, N4";
+  const $ = id => document.getElementById(id);
+  const cena = $("cena"), env = $("env"), carta = $("carta"), plano = $("plano"), resumo = $("resumo");
+  const sim = $("sim"), nao = $("nao"), palavra = $("palavra"), confirmar = $("confirmar");
+  const p2 = n => String(n).padStart(2, "0");
+
+  // a próxima quinta-feira (hoje, se hoje já for quinta)
+  const hoje = new Date();
+  const quinta = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + ((4 - hoje.getDay() + 7) % 7));
+  const quandoTxt = "Quinta-feira, " + quinta.getDate() + " de " + MESES[quinta.getMonth()];
+  const dia = "" + quinta.getFullYear() + p2(quinta.getMonth() + 1) + p2(quinta.getDate());
+  $("quando").textContent = quandoTxt;
+  $("r-quando").textContent = quandoTxt;
+
+  function mostrar(el) {
+    document.querySelectorAll(".cartao").forEach(c => c.classList.toggle("ver", c === el));
+  }
+
+  // ---- música: melodia original de caixinha de música (Web Audio), começa com o toque no coração
+  let ctx = null, mestre = null, ligada = true, prox = 0, passo = 0, relogio = null;
+  // Fá maior, 72 bpm: Fá – Rém – Sib – Dó, arpejos lentos com uma linha por cima
+  const ACORDES = [[53, 57, 60, 65], [50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 64]];
+  const CANTO = [72, 69, 70, 72, 74, 72, 70, 69, 70, 69, 67, 65, 67, 69, 70, 72];
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function nota(m, t, dur, vol, tipo) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = tipo; o.frequency.value = hz(m);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(mestre); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function agendar() {
+    const colcheia = 60 / 72 / 2;
+    while (prox < ctx.currentTime + 0.4) {
+      const ac = ACORDES[Math.floor(passo / 8) % 4];
+      nota(ac[passo % 4] , prox, 1.6, 0.09, "sine");
+      if (passo % 2 === 0) nota(CANTO[(passo / 2) % 16], prox, 1.1, 0.07, "triangle");
+      if (passo % 8 === 0) nota(ac[0] - 12, prox, 2.8, 0.06, "sine");
+      prox += colcheia; passo++;
+    }
+  }
+  function iniciarMusica() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC || ctx) return;
+      ctx = new AC();
+      mestre = ctx.createGain(); mestre.gain.value = 0.9; mestre.connect(ctx.destination);
+      prox = ctx.currentTime + 0.1;
+      relogio = setInterval(agendar, 100);
+      $("som").classList.add("on");
+    } catch (e) { /* sem som neste browser */ }
+  }
+  $("som").addEventListener("click", () => {
+    if (!ctx) return;
+    ligada = !ligada;
+    if (ligada) ctx.resume(); else ctx.suspend();
+    $("som").setAttribute("aria-pressed", String(ligada));
+    $("som").setAttribute("aria-label", ligada ? "Música ligada — tocar para desligar" : "Música desligada — tocar para ligar");
+  });
+
+  // 1. abrir o envelope
+  $("selo").addEventListener("click", () => {
+    iniciarMusica();
+    env.classList.add("aberto");
+    setTimeout(() => { cena.classList.add("lido"); mostrar(carta); sim.focus({preventScroll:true}); }, 1500);
+  });
+
+  // 2. o "Não" foge e o "Sim" fica vermelho
+  let fugas = 0;
+  const FRASES = ["Não", "Tens a certeza?", "Pensa bem…", "Não vale!", "Só há uma resposta"];
+  function fugir(e) {
+    if (e) e.preventDefault();
+    fugas++;
+    sim.classList.add("vermelho");
+    sim.style.transform = "scale(" + Math.min(1 + fugas * 0.08, 1.45) + ")";
+    nao.textContent = FRASES[Math.min(fugas, FRASES.length - 1)];
+    const r = nao.getBoundingClientRect();
+    if (!nao.classList.contains("fugitivo")) {
+      nao.style.left = r.left + "px"; nao.style.top = r.top + "px";
+      nao.classList.add("fugitivo");
+      document.body.appendChild(nao);   // fora do cartão: o transform dele prenderia o botão lá dentro
+      void nao.offsetWidth;
+    }
+    const s = sim.getBoundingClientRect();
+    const W = innerWidth, H = innerHeight, m = 16;
+    for (let i = 0; i < 30; i++) {
+      const x = m + Math.random() * Math.max(0, W - r.width - 2 * m);
+      const y = m + Math.random() * Math.max(0, H - r.height - 2 * m);
+      const longe = Math.hypot(x - r.left, y - r.top) > 120;
+      const livre = x + r.width < s.left - 12 || x > s.right + 12 || y + r.height < s.top - 12 || y > s.bottom + 12;
+      if ((longe && livre) || i === 29) { nao.style.left = x + "px"; nao.style.top = y + "px"; break; }
+    }
+  }
+  nao.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") fugir(); });
+  nao.addEventListener("pointerdown", fugir);
+  nao.addEventListener("click", fugir);
+  nao.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") fugir(e); });
+
+  // 3. Sim → plano do date
+  sim.addEventListener("click", () => {
+    nao.style.display = "none";
+    carta.classList.remove("ver");
+    chuva();
+    setTimeout(() => mostrar(plano), 350);
+  });
+  function chuva() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = document.createElement("div");
+    c.className = "chuva";
+    c.innerHTML = Array.from({length: 26}, () =>
+      '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;animation-delay:' + (Math.random() * .8).toFixed(2) +
+      's;transform:scale(' + (0.6 + Math.random() * .9).toFixed(2) + ')"></i>').join("");
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3600);
+  }
+
+  // 4. hora + palavra → confirmar
+  let hora = null;
+  $("horas").innerHTML = HORAS.map(h => '<button type="button" class="hora" aria-pressed="false" data-h="' + h + '">' + h + '</button>').join("");
+  $("horas").addEventListener("click", e => {
+    const b = e.target.closest(".hora");
+    if (!b) return;
+    hora = b.dataset.h;
+    document.querySelectorAll(".hora").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    confirmar.disabled = false;
+    confirmar.textContent = "Confirmar · " + hora;
+  });
+  palavra.addEventListener("input", () => { $("conta").textContent = palavra.value.length + "/120"; });
+
+  confirmar.addEventListener("click", () => {
+    if (!hora) return;
+    const txt = palavra.value.trim();
+    $("r-hora").textContent = hora;
+    const rp = $("r-palavra");
+    rp.hidden = !txt;
+    rp.textContent = txt ? "“" + txt + "”" : "";
+    prepararLembretes(txt);
+    guardar(txt);
+    chuva();
+    mostrar(resumo);
+  });
+  $("voltar").addEventListener("click", () => mostrar(plano));
+
+  // 5. lembretes e envio da resposta
+  let ini = "", fim = "";
+  function prepararLembretes(txt) {
+    const [hh, mm] = hora.split(":").map(Number);
+    ini = dia + "T" + p2(hh) + p2(mm) + "00";
+    fim = dia + "T" + p2(hh + 2) + p2(mm) + "00";
+    const q = new URLSearchParams({
+      action: "TEMPLATE",
+      text: "Date ❤ The Hub",
+      dates: ini + "/" + fim,
+      ctz: "Africa/Maputo",
+      location: LOCAL,
+      details: "Só nós dois, tomando um café ou um cappuccino. " + quandoTxt + " às " + hora + "."
+    });
+    $("cal").href = "https://calendar.google.com/calendar/render?" + q.toString();
+    const msg = "Sim! ❤ Date " + quandoTxt.toLowerCase() + " às " + hora + ", no The Hub (N4)." + (txt ? "\n" + txt : "");
+    $("wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+    $("aviso").textContent = "";
+  }
+
+  // ficheiro .ics para o calendário do telemóvel (iPhone/Android), se a página o permitir
+  let downloads = null;
+  if (window.claude && window.claude.use) {
+    window.claude.use("downloads").then(d => { downloads = d; if (d) $("ics").hidden = false; }).catch(() => {});
+  }
+  $("ics").addEventListener("click", async () => {
+    if (!downloads) return;
+    const esc = s => s.replace(/[\\;,]/g, m => "\\" + m);
+    const agora = new Date();
+    const stamp = agora.getUTCFullYear() + p2(agora.getUTCMonth() + 1) + p2(agora.getUTCDate()) + "T" + p2(agora.getUTCHours()) + p2(agora.getUTCMinutes()) + "00Z";
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//convite//PT",
+      "BEGIN:VTIMEZONE", "TZID:Africa/Maputo", "BEGIN:STANDARD", "DTSTART:19700101T000000",
+      "TZOFFSETFROM:+0200", "TZOFFSETTO:+0200", "TZNAME:CAT", "END:STANDARD", "END:VTIMEZONE",
+      "BEGIN:VEVENT", "UID:date-" + ini + "@convite", "DTSTAMP:" + stamp,
+      "DTSTART;TZID=Africa/Maputo:" + ini, "DTEND;TZID=Africa/Maputo:" + fim,
+      "SUMMARY:" + esc("Date ❤ The Hub"), "LOCATION:" + esc(LOCAL),
+      "DESCRIPTION:" + esc("Só nós dois, tomando um café ou um cappuccino."),
+      "BEGIN:VALARM", "TRIGGER:-PT1H", "ACTION:DISPLAY", "DESCRIPTION:Date daqui a 1 hora", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    try {
+      await downloads.save({ filename: "date-quinta.ics", data: new Blob([ics], { type: "text/calendar" }) });
+      $("aviso").textContent = "Abre o ficheiro para o pôr no calendário.";
+    } catch (e) {
+      $("aviso").textContent = "Não foi possível guardar o ficheiro. Usa o Google Calendar.";
+    }
+  });
+
+  // guarda a resposta para mim, quando quem abre tem sessão iniciada (senão fica só o WhatsApp)
+  async function guardar(txt) {
+    try {
+      if (!(window.claude && window.claude.use)) return;
+      const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+      if (!db || !user) return;
+      const id = await user.id();
+      if (!id) return;
+      await db.doc("respostas/" + id).set({ hora: hora, palavra: txt, dia: quandoTxt, em: new Date().toISOString() });
+    } catch (e) { /* sem base de dados: o botão do WhatsApp chega */ }
+  }
+}
+</script>
+</body>
+</html>
