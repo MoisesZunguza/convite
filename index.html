@@ -54,6 +54,14 @@ body{background:radial-gradient(120% 90% at 50% 30%,var(--bg) 0%,var(--bg2) 100%
 .som.on{display:grid}
 .som:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .som svg{width:22px;height:22px}
+.yt{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));z-index:35;display:flex;gap:12px;align-items:center;padding:8px 16px 8px 8px;border-radius:14px;background:rgba(30,3,9,.82);color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.35);transform:translate(-50%,160%);opacity:0;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.yt.on{transform:translate(-50%,0);opacity:1}
+.yt-v{width:200px;height:113px;border-radius:8px;overflow:hidden;flex:none;background:#000}
+.yt-v iframe{display:block;width:200px;height:113px;border:0}
+.yt-t b{display:block;font:28px/1 "Great Vibes",cursive;font-weight:400}
+.yt-t span{display:block;font-size:14px;color:#f3c9cf;white-space:nowrap}
+body.tocando .cartao{max-height:calc(100% - 210px)}
+body.tocando .cartao.ver{top:calc(50% - 44px)}
 .som[aria-pressed=false] .onda{display:none}
 .som[aria-pressed=true] .risco{display:none}
 
@@ -117,6 +125,11 @@ textarea:focus{outline:none;border-color:var(--red)}
 <button class="som" id="som" type="button" aria-pressed="true" aria-label="Música ligada — tocar para desligar">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="onda" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="risco" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg>
 </button>
+
+<div class="yt" id="yt">
+  <div class="yt-v"><div id="ytp"></div></div>
+  <div class="yt-t"><b>Lovesong</b><span>Adele</span></div>
+</div>
 
 <div class="cena" id="cena">
   <div class="env" id="env">
@@ -280,17 +293,55 @@ textarea:focus{outline:none;border-color:var(--red)}
       $("som").classList.add("on");
     } catch (e) { /* sem som neste browser */ }
   }
+  // ---- Lovesong (Adele) pelo leitor oficial do YouTube, a partir de 1:44; a valsa ao piano só se o YouTube falhar
+  const VIDEO = "1ThBt-lPHxQ", INICIO = 104;
+  let yt = null, ytPronto = false, ytFalhou = false, querTocar = false, modo = null;
+  window.onYouTubeIframeAPIReady = () => {
+    try {
+      yt = new YT.Player("ytp", {
+        width: 200, height: 113, videoId: VIDEO,
+        playerVars: { start: INICIO, playsinline: 1, rel: 0, controls: 1 },
+        events: {
+          onReady: () => { ytPronto = true; if (querTocar) tocarYT(); },
+          onError: () => { ytFalhou = true; $("yt").classList.remove("on"); document.body.classList.remove("tocando"); if (modo === "yt") { modo = null; iniciarMusica(); modo = "piano"; } },
+          onStateChange: e => { if (e.data === 0) { yt.seekTo(INICIO, true); yt.playVideo(); } }   // no fim, volta ao refrão
+        }
+      });
+    } catch (e) { ytFalhou = true; }
+  };
+  const api = document.createElement("script");
+  api.src = "https://www.youtube.com/iframe_api";
+  api.onerror = () => { ytFalhou = true; };
+  document.head.appendChild(api);
+  function tocarYT() {
+    modo = "yt";
+    try { yt.unMute(); yt.setVolume(85); yt.playVideo(); } catch (e) {}
+    $("yt").classList.add("on");
+    document.body.classList.add("tocando");
+    $("som").classList.add("on");
+  }
+  function comecarSom() {
+    if (!ytFalhou && ytPronto) return tocarYT();
+    if (!ytFalhou) {
+      querTocar = true;
+      setTimeout(() => { if (!ytPronto && !modo) { ytFalhou = true; iniciarMusica(); modo = "piano"; } }, 5000);
+      return;
+    }
+    iniciarMusica(); modo = "piano";
+  }
+
   $("som").addEventListener("click", () => {
-    if (!ctx) return;
+    if (!modo) return;
     ligada = !ligada;
-    if (ligada) ctx.resume(); else ctx.suspend();
+    if (modo === "yt") { try { ligada ? yt.playVideo() : yt.pauseVideo(); } catch (e) {} }
+    else if (ctx) { ligada ? ctx.resume() : ctx.suspend(); }
     $("som").setAttribute("aria-pressed", String(ligada));
     $("som").setAttribute("aria-label", ligada ? "Música ligada — tocar para desligar" : "Música desligada — tocar para ligar");
   });
 
   // 1. abrir o envelope
   $("selo").addEventListener("click", () => {
-    iniciarMusica();
+    comecarSom();
     env.classList.add("aberto");
     setTimeout(() => { cena.classList.add("lido"); mostrar(carta); sim.focus({preventScroll:true}); }, 1500);
   });
