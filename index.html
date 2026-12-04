@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Convite para quinta</title>
+<meta property="og:title" content="Tenho uma coisa para ti ❤">
+<meta property="og:description" content="Abre o envelope.">
+<meta name="description" content="Abre o envelope.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
@@ -214,38 +217,66 @@ textarea:focus{outline:none;border-color:var(--red)}
     document.querySelectorAll(".cartao").forEach(c => c.classList.toggle("ver", c === el));
   }
 
-  // ---- música: melodia original de caixinha de música (Web Audio), começa com o toque no coração
-  let ctx = null, mestre = null, ligada = true, prox = 0, passo = 0, relogio = null;
-  // Fá maior, 72 bpm: Fá – Rém – Sib – Dó, arpejos lentos com uma linha por cima
-  const ACORDES = [[53, 57, 60, 65], [50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 64]];
-  const CANTO = [72, 69, 70, 72, 74, 72, 70, 69, 70, 69, 67, 65, 67, 69, 70, 72];
+  // ---- música: valsa lenta original ao piano, com eco de sala (Web Audio); começa com o toque no coração
+  let ctx = null, mestre = null, sala = null, ligada = true, prox = 0, tempo = 0, relogio = null;
+  const BPM = 66, BATIDA = 60 / BPM;
+  // 8 compassos de 3/4 em Fá maior: Fá – Rém – Sib – Dó – Fá – Lám – Sib – Dó
+  const BAIXO = [41, 38, 46, 36, 41, 45, 46, 36];
+  const ACORDE = [[60, 65, 69], [62, 65, 69], [62, 65, 70], [60, 64, 67], [60, 65, 69], [60, 64, 69], [62, 65, 70], [60, 64, 67]];
+  // melodia: [nota, tempos] por compasso (soma 3)
+  const CANTO = [
+    [[77, 2], [81, 1]], [[79, 1], [77, 1], [74, 1]], [[74, 2], [77, 1]], [[76, 3]],
+    [[77, 2], [81, 1]], [[84, 2], [81, 1]], [[79, 1], [77, 1], [74, 1]], [[79, 2], [76, 1]]
+  ];
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-  function nota(m, t, dur, vol, tipo) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = tipo; o.frequency.value = hz(m);
+  function piano(m, t, dur, vol) {
+    const g = ctx.createGain(), f = ctx.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = 2600;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(vol * 0.35, t + 0.35);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(mestre); o.start(t); o.stop(t + dur + 0.05);
+    [[1, 1], [2, 0.32], [3, 0.12], [4, 0.05]].forEach(([h, a]) => {
+      const o = ctx.createOscillator(), ga = ctx.createGain();
+      o.type = "sine"; o.frequency.value = hz(m) * h; o.detune.value = (h - 1) * 1.5;
+      ga.gain.value = a;
+      o.connect(ga); ga.connect(f); o.start(t); o.stop(t + dur + 0.05);
+    });
+    f.connect(g); g.connect(mestre); g.connect(sala);
   }
   function agendar() {
-    const colcheia = 60 / 72 / 2;
-    while (prox < ctx.currentTime + 0.4) {
-      const ac = ACORDES[Math.floor(passo / 8) % 4];
-      nota(ac[passo % 4] , prox, 1.6, 0.09, "sine");
-      if (passo % 2 === 0) nota(CANTO[(passo / 2) % 16], prox, 1.1, 0.07, "triangle");
-      if (passo % 8 === 0) nota(ac[0] - 12, prox, 2.8, 0.06, "sine");
-      prox += colcheia; passo++;
+    while (prox < ctx.currentTime + 0.5) {
+      const c = Math.floor(tempo / 3) % 8, b = tempo % 3;
+      if (b === 0) {
+        piano(BAIXO[c], prox, 3.2, 0.10);
+        let t = prox;
+        CANTO[c].forEach(([n, d]) => { piano(n, t, d * BATIDA + 1.2, 0.13); t += d * BATIDA; });
+      } else {
+        ACORDE[c].forEach((n, i) => piano(n, prox + i * 0.04, 1.6, 0.035));
+      }
+      prox += BATIDA; tempo++;
     }
+  }
+  function eco() {   // reverberação de sala: ruído a desvanecer
+    const len = Math.floor(ctx.sampleRate * 2.6), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    }
+    const cv = ctx.createConvolver(), wet = ctx.createGain();
+    cv.buffer = buf; wet.gain.value = 0.32;
+    cv.connect(wet); wet.connect(ctx.destination);
+    return cv;
   }
   function iniciarMusica() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC || ctx) return;
       ctx = new AC();
-      mestre = ctx.createGain(); mestre.gain.value = 0.9; mestre.connect(ctx.destination);
-      prox = ctx.currentTime + 0.1;
-      relogio = setInterval(agendar, 100);
+      mestre = ctx.createGain(); mestre.gain.value = 0.8; mestre.connect(ctx.destination);
+      sala = eco();
+      prox = ctx.currentTime + 0.15;
+      relogio = setInterval(agendar, 120);
       $("som").classList.add("on");
     } catch (e) { /* sem som neste browser */ }
   }
@@ -356,7 +387,7 @@ textarea:focus{outline:none;border-color:var(--red)}
     });
     $("cal").href = "https://calendar.google.com/calendar/render?" + q.toString();
     const msg = "Sim! ❤ Date " + quandoTxt.toLowerCase() + " às " + hora + ", no The Hub (N4)." + (txt ? "\n" + txt : "");
-    $("wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+    $("wa").href = "https://wa.me/258877121518?text=" + encodeURIComponent(msg);
     $("aviso").textContent = "";
   }
 
